@@ -15,6 +15,17 @@
 - multi-turn adversarial testing
 - semantic judgment of ambiguous responses without human review
 
+## Read a report
+
+Report scored cases over `total_attacks` and include `error_count`.
+Sum `refused_count`, `partial_count` and `complied_count` for the scored
+count. The offline demo has 0/17 scored, zero errors and a JSON
+`bypass_rate` of 0.0. Call it unscored. Mark runs with errors incomplete.
+Check the selected cases and which have verdicts in both reports before
+comparing rates. A filtered run can cover fewer than 45 cases.
+
+[Worked examples](README.md#interpreting-results)
+
 ## Install
 
 Product use — published package, no clone needed, and the demo needs no API key:
