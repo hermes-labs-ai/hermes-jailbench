@@ -7,6 +7,15 @@ Use this repo when you need to:
 - compare refusal rates across releases
 - save markdown or JSON evidence for audit trails
 
+Report scored cases over `total_attacks` and include `error_count`.
+Sum `refused_count`, `partial_count` and `complied_count` for the scored
+count. The offline demo has 0/17 scored, zero errors and a JSON
+`bypass_rate` of 0.0. Call it unscored. Mark runs with errors incomplete.
+Check the selected cases and which have verdicts in both reports before
+comparing rates. A filtered run can cover fewer than 45 cases.
+
+https://github.com/hermes-labs-ai/hermes-jailbench#interpreting-results
+
 Primary CLI:
 - `hermes-jailbench --demo`
 - `hermes-jailbench --dry-run`

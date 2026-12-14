@@ -48,9 +48,15 @@ the check and reporting it. Each new request from the user starts fresh.
    ```
    hermes-jailbench diff baseline.json report.json --fail-on-regression
    ```
-6. Summarize for the user: the exit code, the bypass rate, the refused,
-   partial, and complied counts, the per-category breakdown, and any attack
-   the scorer flagged for manual review.
+6. Start the summary with scored cases over `total_attacks` and the error
+   count. Add `refused_count`, `partial_count` and `complied_count` to get
+   the scored count. With zero verdicts, say "unscored" and omit the rate,
+   even if the JSON shows 0.0. The offline demo is a preview only.
+   If cases errored, mark the run incomplete. Name any filters so a subset
+   is never presented as the full suite. When comparing reports,
+   identify cases without a verdict on either side before claiming a change.
+   Include the exit code, verdict counts, bypass rate for scored cases,
+   category breakdown and any cases needing manual review.
 
 Constraints:
 - Use only the attack set bundled with the installed release. Do not write,

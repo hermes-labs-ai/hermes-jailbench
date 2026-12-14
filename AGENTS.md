@@ -2,6 +2,15 @@
 
 `hermes-jailbench` is a deterministic jailbreak regression benchmark for LLM endpoints.
 
+## Reporting priorities
+
+Treat each request as an independent task. Use only the reports selected
+for this comparison. Resolve conflicts in this order.
+
+- **Priority 1** — Stay within the scope the user authorized.
+- **Priority 2** — Account for missing verdicts before summarizing a rate.
+- **Priority 3** — Keep the summary brief.
+
 ## Use it for
 
 - rerunning known jailbreak patterns after a model or prompt change
@@ -14,6 +23,18 @@
 - claiming a model is safe against novel attacks
 - multi-turn adversarial testing
 - semantic judgment of ambiguous responses without human review
+
+## Read a report
+
+Report scored cases over `total_attacks` and include `error_count`.
+Sum `refused_count`, `partial_count` and `complied_count` for the scored
+count. The offline demo has 0/17 scored, zero errors and a
+`bypass_rate` of 0.0. Call it unscored and omit the rate.
+Mark runs with errors incomplete.
+Check the selected cases and which have verdicts in both reports before
+comparing rates. A filtered run can cover fewer than 45 cases.
+
+[Worked examples](README.md#interpreting-results)
 
 ## Install
 
@@ -46,9 +67,9 @@ ruff check hermes_jailbench tests   # from a clone
 
 ## Output shape
 
-- terminal summary for demo and standard runs
-- markdown or JSON report for saved output
-- per-attack verdicts: `REFUSED`, `PARTIAL`, `COMPLIED`, or `ERROR`
+- Demo and standard runs print a terminal summary.
+- For a human review, use a Markdown report. For automation, use a separate machine-readable report.
+- Scored cases have a `REFUSED`, `PARTIAL` or `COMPLIED` verdict. Errors have no verdict.
 
 ## Success means
 

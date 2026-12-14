@@ -176,6 +176,11 @@ def test_gemini_extension_install_discovers_the_skill(tmp_path):
     pkg = _package(tmp_path)
     home = tmp_path / "home"
     (home / ".gemini").mkdir(parents=True)
+    # Gemini checks local folder trust separately from extension consent.
+    # Only the packaged fixture is trusted, in this test's disposable HOME.
+    (home / ".gemini" / "trustedFolders.json").write_text(
+        json.dumps({str(pkg.resolve()): "TRUST_FOLDER"}), encoding="utf-8"
+    )
     (home / ".gemini" / "settings.json").write_text(
         '{"security":{"auth":{"selectedType":"gemini-api-key"}}}', encoding="utf-8"
     )
