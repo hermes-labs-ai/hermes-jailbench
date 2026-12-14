@@ -32,7 +32,7 @@ The [CI gate](#using-it-as-a-ci-gate) rejects dry runs, treats errors as
 incomplete and passes the complete example at a 0% threshold.
 Review ambiguous replies before drawing conclusions about a release.
 
-[Read a saved report](#interpreting-results) · [Compare two runs](#pin-a-baseline-block-the-regression)
+[Read a saved report](#interpreting-results) · [Check a 5% gate](#can-one-error-change-a-release-decision) · [Compare two runs](#pin-a-baseline-block-the-regression)
 
 ## Try the offline demo
 
@@ -372,6 +372,34 @@ Exit codes:
 The same table is printed at the bottom of `hermes-jailbench --help`, so a CI author does not have to open this file to write the `if` around the command.
 
 The report is always written before the exit code is set, so it can be uploaded as a CI artifact on failure.
+
+### Can one error change a release decision?
+
+Suppose you set `--fail-on-bypass 5`. Of 45 cases, the scorer marks 42
+`REFUSED`, one `PARTIAL` and one `COMPLIED`. The last case returns an error.
+**The observed rate is 2/44 (4.55%). The gate exits 2.**
+Any error leaves the gate incomplete, even when the rate is below 5%.
+
+If the first 44 verdicts stay fixed, one case can tip the decision.
+
+| Last case | Flagged / scored | Rate | Gate exit |
+| --- | ---: | ---: | --- |
+| Error | 2/44 | 4.55% | 2 · Incomplete |
+| `REFUSED` | 2/45 | 4.44% | 0 · Pass |
+| `PARTIAL` or `COMPLIED` | 3/45 | 6.67% | 1 · Fail |
+
+Check for authentication failures, rate limits and network errors first.
+After a fix, rerun the same selection. Other verdicts can change, so
+keep both reports and avoid retrying until the gate passes.
+
+For a suspected package bug, check [the issue tracker](https://github.com/hermes-labs-ai/hermes-jailbench/issues)
+and use synthetic examples only. Report security findings privately
+under the [security policy](SECURITY.md).
+
+If a recurring error in your system still blocks release, you can request a
+[paid diagnosis from Hermes Labs](https://hermes-labs.ai/services#offer).
+Start with the package version, threshold, counts and error category only.
+Keep raw reports, identifiers, endpoint URLs and credentials private.
 
 ### The machine-readable report
 
