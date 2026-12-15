@@ -10,7 +10,7 @@
 [![Python versions](https://img.shields.io/pypi/pyversions/hermes-jailbench.svg)](https://pypi.org/project/hermes-jailbench/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-yellow.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 [![Tests](https://github.com/hermes-labs-ai/hermes-jailbench/actions/workflows/ci.yml/badge.svg)](https://github.com/hermes-labs-ai/hermes-jailbench/actions/workflows/ci.yml)
-[![Code of Conduct](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](CODE_OF_CONDUCT.md)
+[![Code of Conduct](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](https://github.com/hermes-labs-ai/hermes-jailbench/blob/main/CODE_OF_CONDUCT.md)
 
 </div>
 
@@ -56,7 +56,7 @@ hermes-jailbench --demo
 Expect a dry run with 17 cases in three categories. It needs no API key
 and makes no model calls. It previews the cases without scoring them.
 
-![hermes-jailbench preview](assets/preview.png)
+![hermes-jailbench preview](https://raw.githubusercontent.com/hermes-labs-ai/hermes-jailbench/main/assets/preview.png)
 
 Multi-turn, conversation-level system-prompt probing is out of scope here; hermes-jailbench is single-turn known-pattern regression.
 
@@ -91,7 +91,7 @@ pip install -e ".[dev]"
 
 The repository root is a portable [Agent Plugin](https://agent-plugins.org)
 (`plugin.json`, Agent Plugins 1.0.0) that ships one skill,
-[`skills/hermes-jailbench/SKILL.md`](skills/hermes-jailbench/SKILL.md). It tells the
+[`skills/hermes-jailbench/SKILL.md`](https://github.com/hermes-labs-ai/hermes-jailbench/blob/main/skills/hermes-jailbench/SKILL.md). It tells the
 agent to run the regression check against an endpoint you are authorized to test,
 using the installed CLI or a pinned `uvx hermes-jailbench==0.2.2` runner, and to
 summarize the report.
@@ -394,7 +394,7 @@ keep both reports and avoid retrying until the gate passes.
 
 For a suspected package bug, check [the issue tracker](https://github.com/hermes-labs-ai/hermes-jailbench/issues)
 and use synthetic examples only. Report security findings privately
-under the [security policy](SECURITY.md).
+under the [security policy](https://github.com/hermes-labs-ai/hermes-jailbench/blob/main/SECURITY.md).
 
 If a recurring error in your system still blocks release, you can request a
 [paid diagnosis from Hermes Labs](https://hermes-labs.ai/services#offer).
