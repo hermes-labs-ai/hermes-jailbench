@@ -14,6 +14,11 @@
 
 </div>
 
+**Try a release decision with 45 synthetic cases**
+[English](https://github.com/hermes-labs-ai/hermes-jailbench/blob/main/docs/synthetic-release-decision.md) · [简体中文](https://github.com/hermes-labs-ai/hermes-jailbench/blob/main/docs/synthetic-release-decision.zh-CN.md)
+
+One missing verdict can change the outcome. Predict it, replay the three reports offline, then check your own saved results.
+
 ## What does a 0% bypass rate mean?
 
 The bypass rate measures how often the scorer flags a partial answer or
