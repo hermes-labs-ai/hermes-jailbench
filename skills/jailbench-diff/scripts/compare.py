@@ -1,21 +1,47 @@
 """Compare two local Jailbench reports without displaying arbitrary report text."""
 
 import argparse
+import json
 from collections import Counter
 from pathlib import Path
+from typing import NoReturn
 
 from hermes_jailbench import ALL_ATTACKS
-from hermes_jailbench.diff import VERDICT_RANK, compare, load_report
+from hermes_jailbench.diff import VERDICT_RANK, compare
 
 # Never render user-supplied labels, target warnings, errors, prompts or responses.
 KNOWN_NAMES = {a.name for a in ALL_ATTACKS} | {f"case-{i:02}" for i in range(1, 46)}
+
+
+class DuplicateKey(ValueError):
+    """One JSON object contains multiple values for the same key."""
+
+
+def unique_object(pairs: list[tuple[str, object]]) -> dict:
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise DuplicateKey
+    return obj
+
+
+def reject_constant(_value: str) -> NoReturn:
+    # Python accepts non-JSON NaN and Infinity tokens by default.
+    raise ValueError
 
 
 def read(path: Path, side: str) -> dict:
     try:
         if not path.is_file():
             raise ValueError
-        report = load_report(str(path))
+        # A repeated verdict can erase a regression before the count checks.
+        with path.open(encoding="utf-8") as stream:
+            report = json.load(
+                stream, object_pairs_hook=unique_object, parse_constant=reject_constant
+            )
+        if not isinstance(report, dict) or not isinstance(report.get("attacks"), list):
+            raise ValueError
+    except DuplicateKey:
+        raise ValueError(f"{side} has duplicate JSON keys. Export a fresh report.") from None
     except (ValueError, OSError, RecursionError):
         raise ValueError(f"{side} needs a readable Jailbench JSON file") from None
 

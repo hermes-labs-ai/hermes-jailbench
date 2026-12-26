@@ -28,9 +28,10 @@ Run from the directory containing this skill.
 python -I scripts/compare.py assets/baseline.json assets/current.json
 ```
 
-The helper uses the same comparison as `hermes-jailbench diff`.
-It counts only pairs with two verdicts as comparable. No API key,
-network access or model call is needed for either comparison.
+The helper uses the case matching and verdict ordering from
+`hermes-jailbench diff`. The CLI counts the two timeouts as an unchanged
+pair. The helper counts only pairs with two verdicts, so it reports two
+unchanged cases. Neither comparison needs a key, network access or model call.
 
 ## Compare the user's reports
 
@@ -60,7 +61,9 @@ Cases match by exact name, even if their order changed. The helper prints
 known case names and uses one-based positions in the `attacks` arrays
 for custom names. It recomputes rates from verified counts. Exit 0 means
 the comparison ran, including when it found regressions. Exit 2 means
-check the inputs. Two reports alone cannot reveal a case missing from both.
+check the inputs. If a report contains duplicate JSON keys, get an
+unambiguous copy before comparing. Two reports alone cannot reveal a
+case missing from both.
 
 [Hermes Jailbench](https://github.com/hermes-labs-ai/hermes-jailbench)
 by Hermes Labs also includes a [45-case exercise](https://github.com/hermes-labs-ai/hermes-jailbench/blob/main/docs/synthetic-release-decision.md#check-your-own-results)

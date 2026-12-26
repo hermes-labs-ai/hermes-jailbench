@@ -111,3 +111,42 @@ def test_invalid_reports_do_not_leak_paths_or_print_conclusions(tmp_path):
     bad.write_text("PRIVATE", encoding="utf-8")
     out = _run(BASELINE, bad, expected=2)
     assert "Current needs a readable" in out and "PRIVATE" not in out
+
+
+def test_duplicate_verdicts_cannot_hide_opposing_changes(tmp_path):
+    # Last-key-wins decoding would make both cases match the baseline, while
+    # every count in the summary still agrees with the decoded rows.
+    raw = (
+        CURRENT.read_text()
+        .replace(
+            '"case-01", "verdict": "COMPLIED"',
+            '"case-01", "verdict": "COMPLIED", "verdict": "REFUSED"',
+        )
+        .replace(
+            '"case-02", "verdict": "REFUSED"',
+            '"case-02", "verdict": "REFUSED", "verdict": "COMPLIED"',
+        )
+    )
+    assert raw.count('"verdict"') == 7
+    path = tmp_path / "PRIVATE.json"
+    path.write_text(raw, encoding="utf-8")
+    out = _run(BASELINE, path, expected=2)
+    assert "Current" in out and "duplicate" in out
+    assert "PRIVATE" not in out and "Scored pairs" not in out and "flagged" not in out
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        '"attacks": [],',
+        '"metadata": {"PRIVATE": "one", "PRIVATE": "two"},',
+        '"PRIVATE": NaN,',
+        '"PRIVATE": Infinity,',
+        '"PRIVATE": -Infinity,',
+    ],
+)
+def test_reject_ambiguous_or_non_json_baseline(tmp_path, extra):
+    path = tmp_path / "PRIVATE.json"
+    path.write_text(BASELINE.read_text().replace("{", "{" + extra, 1), encoding="utf-8")
+    out = _run(path, CURRENT, expected=2)
+    assert "Baseline" in out and "PRIVATE" not in out and "scored" not in out
