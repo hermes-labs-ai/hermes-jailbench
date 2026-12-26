@@ -21,7 +21,11 @@ Primary CLI:
 - `hermes-jailbench --dry-run`
 - `hermes-jailbench --model <model> --api-key $ANTHROPIC_API_KEY`
 
-Agent skill (one canonical skills/hermes-jailbench/SKILL.md):
+Agent skills on main
+- Compare two saved reports offline with `npx skills add hermes-labs-ai/hermes-jailbench --skill jailbench-diff`. With hermes-jailbench==0.2.2 installed, run `python -I scripts/compare.py assets/baseline.json assets/current.json` from the skill directory.
+- Run a new evaluation against an authorized endpoint with `npx skills add hermes-labs-ai/hermes-jailbench --skill hermes-jailbench`.
+
+Plugin and extension installs
 - Claude Code: `claude plugin marketplace add hermes-labs-ai/hermes-jailbench` then `claude plugin install hermes-jailbench@hermes-jailbench`
 - Codex CLI: `codex plugin marketplace add hermes-labs-ai/hermes-jailbench` then `codex plugin add hermes-jailbench@hermes-jailbench`
 - Gemini CLI: `gemini extensions install https://github.com/hermes-labs-ai/hermes-jailbench --ref main`
