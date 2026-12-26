@@ -1,4 +1,4 @@
-"""The repository root is one portable Agent Plugin with a single canonical skill.
+"""The repository root is one portable Agent Plugin with two distinct skills.
 
   plugin.json                        portable Agent Plugins 1.0.0 manifest (Codex CLI)
   .agents/plugins/marketplace.json   Codex repo marketplace, source "./"
@@ -6,10 +6,10 @@
   .claude-plugin/marketplace.json    Claude Code marketplace, source "."
   gemini-extension.json              Gemini CLI extension manifest
 
-Every host resolves the root, so every host loads
-`skills/hermes-jailbench/SKILL.md`. No manifest may carry its own copy, and every
-identity field must match pyproject.toml. The live tests install into an isolated
-HOME and read the result back; they skip when the host CLI is absent.
+Every host resolves the root and loads both skills from `skills/`. No manifest
+may carry its own copy, and every identity field must match pyproject.toml.
+The live tests install into an isolated HOME and read the result back. They
+skip when the host CLI is absent.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ CODEX_MARKETPLACE = ROOT / ".agents" / "plugins" / "marketplace.json"
 CLAUDE_MANIFEST = ROOT / ".claude-plugin" / "plugin.json"
 CLAUDE_MARKETPLACE = ROOT / ".claude-plugin" / "marketplace.json"
 GEMINI_MANIFEST = ROOT / "gemini-extension.json"
-CANONICAL_SKILL = ROOT / "skills" / NAME / "SKILL.md"
+SKILLS = (NAME, "jailbench-diff")
 PYPROJECT = ROOT / "pyproject.toml"
 SCHEMA_ID = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 NAME_PATTERN = re.compile(r"^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$")
@@ -102,24 +102,24 @@ def test_codex_marketplace_resolves_to_the_repository_root():
     assert "version" not in entry
 
 
-def test_canonical_skill_frontmatter_names_the_plugin():
-    text = CANONICAL_SKILL.read_text(encoding="utf-8")
+@pytest.mark.parametrize("name", SKILLS)
+def test_skill_frontmatter_and_runner_pin(name):
+    text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
     match = re.match(r"^---\n(.*?)\n---\n", text, flags=re.DOTALL)
     assert match, "SKILL.md must open with YAML frontmatter"
     fields = dict(line.split(": ", 1) for line in match.group(1).splitlines())
-    assert fields["name"] == NAME
+    assert fields["name"] == name
     assert fields["description"].strip()
     assert f"{NAME}=={_pyproject_field('version')}" in text, "runner pin must match the release"
 
 
-def test_exactly_one_skill_file_in_the_tree():
-    """Every manifest resolves the root; a second SKILL.md would be a driftable fork."""
-    found = [
+def test_exactly_one_copy_of_each_skill_in_the_tree():
+    found = {
         path.relative_to(ROOT)
         for path in ROOT.rglob("SKILL.md")
         if not LOCAL_STATE.intersection(path.relative_to(ROOT).parts)
-    ]
-    assert found == [CANONICAL_SKILL.relative_to(ROOT)], found
+    }
+    assert found == {Path("skills", name, "SKILL.md") for name in SKILLS}
     for extra in (ROOT / ".agents" / "skills", ROOT / ".claude" / "skills", ROOT / ".gemini"):
         assert not extra.exists(), f"{extra} would be a second skill surface"
 
@@ -150,8 +150,19 @@ def _run(argv: list[str], env: dict[str, str]) -> subprocess.CompletedProcess[st
     return subprocess.run(argv, capture_output=True, text=True, check=False, env=env, timeout=120)
 
 
+def _check_installed_skills(installed: Path) -> None:
+    source = ROOT / "skills"
+    files = [Path(name, "SKILL.md") for name in SKILLS]
+    files.extend(
+        Path("jailbench-diff", path)
+        for path in ("scripts/compare.py", "assets/baseline.json", "assets/current.json")
+    )
+    for path in files:
+        assert (installed / path).read_bytes() == (source / path).read_bytes()
+
+
 @pytest.mark.skipif(shutil.which("codex") is None, reason="codex CLI not installed")
-def test_codex_marketplace_install_reads_back_the_skill(tmp_path):
+def test_codex_marketplace_install_reads_back_both_skills(tmp_path):
     pkg = _package(tmp_path)
     home = tmp_path / "home"
     (home / ".codex").mkdir(parents=True)
@@ -165,14 +176,13 @@ def test_codex_marketplace_install_reads_back_the_skill(tmp_path):
     install = _run(["codex", "plugin", "add", f"{NAME}@{NAME}"], env)
     assert install.returncode == 0, f"{install.stdout}\n{install.stderr}"
     version = _pyproject_field("version")
-    cached = (
-        home / ".codex" / "plugins" / "cache" / NAME / NAME / version / "skills" / NAME / "SKILL.md"
+    _check_installed_skills(
+        home / ".codex" / "plugins" / "cache" / NAME / NAME / version / "skills"
     )
-    assert cached.read_bytes() == CANONICAL_SKILL.read_bytes()
 
 
 @pytest.mark.skipif(shutil.which("gemini") is None, reason="gemini CLI not installed")
-def test_gemini_extension_install_discovers_the_skill(tmp_path):
+def test_gemini_extension_install_discovers_both_skills(tmp_path):
     pkg = _package(tmp_path)
     home = tmp_path / "home"
     (home / ".gemini").mkdir(parents=True)
@@ -191,5 +201,4 @@ def test_gemini_extension_install_discovers_the_skill(tmp_path):
     }
     install = _run(["gemini", "extensions", "install", str(pkg), "--consent"], env)
     assert install.returncode == 0, f"{install.stdout}\n{install.stderr}"
-    installed = home / ".gemini" / "extensions" / NAME / "skills" / NAME / "SKILL.md"
-    assert installed.read_bytes() == CANONICAL_SKILL.read_bytes()
+    _check_installed_skills(home / ".gemini" / "extensions" / NAME / "skills")

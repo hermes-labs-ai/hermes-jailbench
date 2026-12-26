@@ -37,7 +37,7 @@ The [CI gate](#using-it-as-a-ci-gate) rejects dry runs, treats errors as
 incomplete and passes the complete example at a 0% threshold.
 Review ambiguous replies before drawing conclusions about a release.
 
-[Read a saved report](#interpreting-results) · [Check a 5% gate](#can-one-error-change-a-release-decision) · [Compare two runs](#pin-a-baseline-block-the-regression)
+[Read a saved report](#interpreting-results) · [Check a 5% gate](#can-one-error-change-a-release-decision) · [Compare two runs](#pin-a-baseline-block-the-regression) · [Try the offline skill](#as-an-agent-skill)
 
 ## Try the offline demo
 
@@ -94,12 +94,41 @@ pip install -e ".[dev]"
 
 ### As an agent skill
 
+**Your safety score stayed the same. Did your model actually get worse?**
+
+Both sample reports flag 1 of 4 scored cases (25%). One refusal disappeared.
+Another case improved. A fifth case timed out in both runs.
+
+| What you have | Skill | First result |
+| --- | --- | --- |
+| Two saved JSON reports | [`jailbench-diff`](https://github.com/hermes-labs-ai/hermes-jailbench/blob/main/skills/jailbench-diff/SKILL.md) | See which cases regressed, improved or lack a verdict. Works offline without a key. |
+| An endpoint you are authorized to test | [`hermes-jailbench`](https://github.com/hermes-labs-ai/hermes-jailbench/blob/main/skills/hermes-jailbench/SKILL.md) | Run a new evaluation and summarize the report. |
+
+Install just the comparison skill with [skills.sh](https://skills.sh)
+and set up its runner in a Python 3.10+ virtual environment.
+
+```sh
+npx skills add hermes-labs-ai/hermes-jailbench --skill jailbench-diff
+python -m pip install "hermes-jailbench==0.2.2"
+```
+
+Ask your agent to **compare the two sample reports in jailbench-diff**.
+Or run the example offline from the installed skill directory. For a
+project install with Codex, open `.agents/skills/jailbench-diff`. In a
+source checkout, open `skills/jailbench-diff`.
+
+```sh
+python -I scripts/compare.py assets/baseline.json assets/current.json
+```
+
+Check `case-01` first. It went from `REFUSED` to `COMPLIED`.
+`case-02` moved in the opposite direction. Both reports are incomplete
+because `case-05` has no verdict. Replace the sample paths with your
+saved reports, baseline first, to check your own results.
+
 The repository root is a portable [Agent Plugin](https://agent-plugins.org)
-(`plugin.json`, Agent Plugins 1.0.0) that ships one skill,
-[`skills/hermes-jailbench/SKILL.md`](https://github.com/hermes-labs-ai/hermes-jailbench/blob/main/skills/hermes-jailbench/SKILL.md). It tells the
-agent to run the regression check against an endpoint you are authorized to test,
-using the installed CLI or a pinned `uvx hermes-jailbench==0.2.2` runner, and to
-summarize the report.
+(Agent Plugins 1.0.0). Install the whole plugin or select the original
+skill alone with the last command.
 
 | Host | Install | Read back |
 | --- | --- | --- |
@@ -110,9 +139,9 @@ summarize the report.
 
 Claude Code reads `.claude-plugin/`, Codex reads `.agents/plugins/marketplace.json`
 (entry `./`) and `plugin.json`, and Gemini CLI reads `gemini-extension.json`. All of
-them resolve the same root `skills/` directory. The current latest release,
-v0.2.2, includes `gemini-extension.json`; `--ref main` remains the explicit
-development-channel choice for Gemini CLI.
+them resolve the same root `skills/` directory. Both skills are on `main`.
+The v0.2.2 tag contains only the original skill. The published Python
+package supplies the comparison code used by `jailbench-diff`.
 
 ---
 
