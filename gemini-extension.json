@@ -1,5 +1,5 @@
 {
   "name": "hermes-jailbench",
-  "version": "0.2.2",
-  "description": "Jailbreak regression benchmark for LLM endpoints with repeatable known-pattern attacks and deterministic scoring"
+  "version": "0.2.3",
+  "description": "Compare LLM refusal behavior across 45 fixed jailbreak cases and review changes between saved reports."
 }

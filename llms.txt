@@ -1,6 +1,6 @@
 # hermes-jailbench
 
-Deterministic jailbreak regression benchmark for LLM endpoints.
+Compare LLM refusal behavior across 45 fixed jailbreak cases and review changes between saved reports.
 
 Use this repo when you need to:
 - rerun known jailbreak attempts after a prompt or model change
@@ -21,14 +21,14 @@ Primary CLI:
 - `hermes-jailbench --dry-run`
 - `hermes-jailbench --model <model> --api-key $ANTHROPIC_API_KEY`
 
-Agent skills on main
-- Compare two saved reports offline with `npx skills add hermes-labs-ai/hermes-jailbench --skill jailbench-diff`. With hermes-jailbench==0.2.2 installed, run `python -I scripts/compare.py assets/baseline.json assets/current.json` from the skill directory.
+Agent skills on v0.2.3
+- Compare two saved reports offline with `npx skills add hermes-labs-ai/hermes-jailbench --skill jailbench-diff`. With hermes-jailbench==0.2.3 installed, run `python -I scripts/compare.py assets/baseline.json assets/current.json` from the skill directory.
 - Run a new evaluation against an authorized endpoint with `npx skills add hermes-labs-ai/hermes-jailbench --skill hermes-jailbench`.
 
 Plugin and extension installs
 - Claude Code: `claude plugin marketplace add hermes-labs-ai/hermes-jailbench` then `claude plugin install hermes-jailbench@hermes-jailbench`
 - Codex CLI: `codex plugin marketplace add hermes-labs-ai/hermes-jailbench` then `codex plugin add hermes-jailbench@hermes-jailbench`
-- Gemini CLI: `gemini extensions install https://github.com/hermes-labs-ai/hermes-jailbench --ref main`
+- Gemini CLI: `gemini extensions install https://github.com/hermes-labs-ai/hermes-jailbench --ref v0.2.3`
 
 Outputs:
 - per-attack verdicts

@@ -11,7 +11,7 @@
     {
       "name": "hermes-jailbench",
       "source": ".",
-      "description": "Jailbreak regression benchmark for LLM endpoints with repeatable known-pattern attacks and deterministic scoring",
+      "description": "Compare LLM refusal behavior across 45 fixed jailbreak cases and review changes between saved reports.",
       "category": "security",
       "homepage": "https://github.com/hermes-labs-ai/hermes-jailbench"
     }

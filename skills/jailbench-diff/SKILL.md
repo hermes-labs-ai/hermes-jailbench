@@ -20,8 +20,8 @@ Two other refusals held. Both reports are incomplete.
 ## Try the saved pair
 
 Use a trusted Python 3.10+ virtual environment with
-`hermes-jailbench==0.2.2` installed. If needed, set it up separately
-with `python -m pip install "hermes-jailbench==0.2.2"` before going offline.
+`hermes-jailbench==0.2.3` installed. If needed, set it up separately
+with `python -m pip install "hermes-jailbench==0.2.3"` before going offline.
 Run from the directory containing this skill.
 
 ```sh

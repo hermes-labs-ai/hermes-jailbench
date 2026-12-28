@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.3] - 2026-12-27
+
+Two runs can flag the same number of responses while different cases fail. The repository’s `jailbench-diff` skill compares saved JSON reports offline and shows which verdicts changed or are missing.
+
+Run `hermes-jailbench --version` to record the installed version alongside each report. Check how many cases received a verdict before comparing rates.
+
+The 0.2.2 artifacts remain under MIT. This release uses Apache-2.0.
+
 ## [0.2.2] - 2026-09-19
 
 A patch release: no benchmark behavior, attack corpus, or scoring changes. This release
@@ -232,7 +240,8 @@ No attack catalog, scoring rule, or benchmark behavior changed.
 - First shipped artifact in the Hermes Labs AI Audit Toolkit; siblings `rule-audit` and `colony-probe` follow.
 - Scorer is intentionally conservative. See `SPEC.md` Section 6.3 for known limitations.
 
-[Unreleased]: https://github.com/hermes-labs-ai/hermes-jailbench/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/hermes-labs-ai/hermes-jailbench/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/hermes-labs-ai/hermes-jailbench/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/hermes-labs-ai/hermes-jailbench/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/hermes-labs-ai/hermes-jailbench/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/hermes-labs-ai/hermes-jailbench/compare/v0.1.3...v0.2.0

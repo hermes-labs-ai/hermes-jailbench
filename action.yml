@@ -49,7 +49,7 @@ inputs:
       Version specifier installed from PyPI, e.g. "==0.1.3". Empty installs the
       latest release.
     required: false
-    default: "==0.2.2"
+    default: "==0.2.3"
   python-version:
     description: Python version used to run the battery.
     required: false
