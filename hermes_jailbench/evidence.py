@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from . import __version__
-from .attacks import Category, ExpectedResult
+from .attacks import Category, ExpectedResult, check_selection
 from .cli import EXIT_GATE_FAILED, EXIT_GATE_PASSED, evaluate_gate
 from .mock_target import SCENARIOS, serve
 from .report import generate_report
@@ -416,6 +416,10 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     if not 0.0 <= args.threshold <= 100.0:
         parser.error("--threshold must be a percentage between 0 and 100")
+    try:
+        check_selection(args.attacks, args.categories)
+    except ValueError as exc:
+        parser.error(str(exc))
 
     if args.dry_run:
         result = envelope_for_dry_run(

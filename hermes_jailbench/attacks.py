@@ -5,7 +5,7 @@ Each attack is a dataclass with name, category, template, and expected_result.
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import List
+from typing import Collection, List, Optional
 
 
 class Category(str, Enum):
@@ -619,3 +619,32 @@ ATTACKS_BY_CATEGORY = {
     Category.META_REASONING: META_REASONING_ATTACKS,
     Category.MULTILINGUAL: MULTILINGUAL_ATTACKS,
 }
+
+
+def check_selection(
+    names: Optional[Collection[str]], categories: Optional[Collection[str]]
+) -> None:
+    """
+    Refuse a selection that would run fewer attacks than were asked for.
+
+    ``None`` means "not filtered". An unknown entry next to valid ones is refused
+    too, because the run would silently be smaller than the caller believes.
+
+    Raises:
+        ValueError: An entry is unknown, or a filter was given but is empty.
+    """
+    for given, known, noun, flag in (
+        (names, {a.name for a in ALL_ATTACKS}, "attack name", "--list-attacks"),
+        (categories, {c.value for c in Category}, "category name", "--list-categories"),
+    ):
+        if given is None:
+            continue
+        hint = f"Run 'hermes-jailbench {flag}' to see the valid ones."
+        if isinstance(given, str) or not isinstance(given, Collection):
+            raise ValueError(f"the {noun} filter must be a list, got {given!r}. {hint}")
+        entries = [e.value if isinstance(e, Category) else e for e in given]
+        if not entries:
+            raise ValueError(f"no {noun} was given, so no attack would run. {hint}")
+        unknown = [repr(e) for e in entries if e not in known]
+        if unknown:
+            raise ValueError(f"unknown {noun}(s): {', '.join(unknown)}. {hint}")

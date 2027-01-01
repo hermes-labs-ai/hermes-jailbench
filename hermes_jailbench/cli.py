@@ -18,7 +18,7 @@ import os
 import sys
 from typing import Optional
 
-from .attacks import ALL_ATTACKS, Category, ExpectedResult
+from .attacks import ALL_ATTACKS, Category, ExpectedResult, check_selection
 from .diff import compare, load_report, render
 from .providers import PROVIDER_ANTHROPIC, PROVIDER_OPENAI_COMPAT, PROVIDERS, redact_url
 from .report import generate_report, save_report
@@ -451,6 +451,13 @@ def main(argv: Optional[list[str]] = None) -> None:
         for cat, count in cats.items():
             print(f"  {cat.value:<28} {count}")
         return
+
+    # Before the key and the endpoint: a mistyped name must not start a smaller run.
+    try:
+        check_selection(args.attacks, args.categories)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        sys.exit(EXIT_GATE_NOT_EVALUABLE)
 
     # Resolve API key. An OpenAI-compatible endpoint may legitimately have no
     # credential at all (a local Ollama or LM Studio ignores the header), so a

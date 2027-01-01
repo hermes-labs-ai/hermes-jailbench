@@ -248,6 +248,7 @@ def run_bench(
 **Outputs:** `BenchResult` — always returned, even if all attacks errored.
 
 **Error handling:**
+- `ValueError` — raised before any request if `attack_names` or `categories` is an empty list or has an unknown entry; the CLI prints it and exits 2
 - `ImportError` — raised if `anthropic` SDK is not installed and `dry_run=False`
 - Per-attack API exceptions — caught, stored in `AttackResult.error`; `error_count` incremented
 - Retries apply to transient exceptions (connection errors, rate limits, 5xx); non-retryable errors (4xx except 429) fail immediately

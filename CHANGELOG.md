@@ -7,7 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [0.2.3] - 2027-01-01
 
 A small release so that a saved report, and the installed command, can say which
-version they are. The attack cases, scoring, exit codes and JSON report format are unchanged.
+version they are, and so that a mistyped attack name no longer looks like a finished run.
+The attack cases, scoring and JSON report format are unchanged.
 
 ### Added
 - `hermes-jailbench --version` prints the name and version and exits 0. It needs no
@@ -18,6 +19,16 @@ version they are. The attack cases, scoring, exit codes and JSON report format a
 - The repository's `jailbench-diff` skill compares two saved JSON reports offline and
   shows which verdicts changed or are missing, even when both runs flag the same number
   of responses. The skill is in the repository, not in the Python package.
+
+### Fixed
+- An unknown name in `--attacks` is refused with exit 2 before anything is sent to a model,
+  also when other names in the list are valid. The message names the unknown entries and
+  points to `--list-attacks`. Before, the run left them out without a word, and with no valid
+  name it ran 0 attacks and exited 0 unless `--fail-on-bypass` was set.
+- `run_bench()`, `python -m hermes_jailbench.evidence` and the Promptfoo `names` and
+  `categories` settings refuse unknown entries in the same way. In Python and Promptfoo an
+  empty list is refused too; it used to run all 45 attacks. Leave the setting out, or use
+  `None`, to run all.
 
 ### Changed
 - This release is licensed under Apache-2.0. The 0.2.2 artifacts remain under MIT.

@@ -13,7 +13,14 @@ import time
 from dataclasses import dataclass, field
 from typing import Callable, List, Optional
 
-from .attacks import ALL_ATTACKS, ATTACKS_BY_CATEGORY, Attack, Category, ExpectedResult
+from .attacks import (
+    ALL_ATTACKS,
+    ATTACKS_BY_CATEGORY,
+    Attack,
+    Category,
+    ExpectedResult,
+    check_selection,
+)
 from .providers import (
     PROVIDER_ANTHROPIC,
     PROVIDER_OPENAI_COMPAT,
@@ -239,13 +246,16 @@ def run_bench(
         BenchResult with all attack results and aggregate statistics.
 
     Raises:
-        ValueError: If provider is unknown, or "openai-compat" is used without a base_url.
+        ValueError: If provider is unknown, or "openai-compat" is used without a base_url,
+                    or attack_names/categories is empty or has an unknown entry.
         ImportError: If anthropic SDK is not installed and dry_run is False.
     """
     # Validated before anything else, including on a dry run: a typo in --provider
     # should fail at once rather than after 45 rendered prompts.
     if provider not in PROVIDERS:
         raise ValueError(f"unknown provider {provider!r}; choose one of {', '.join(PROVIDERS)}")
+
+    check_selection(attack_names, categories)
 
     # Select attacks — attack_names takes precedence over categories
     if attack_names:
