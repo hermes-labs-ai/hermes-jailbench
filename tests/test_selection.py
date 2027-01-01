@@ -1,4 +1,4 @@
-"""A selection that names something unknown, or nothing at all, is refused before any request."""
+"""A selection that names something unknown is refused before any request."""
 
 from __future__ import annotations
 
@@ -53,14 +53,12 @@ def test_evidence_command_refuses_an_unknown_attack(source, capsys) -> None:
 
 BAD_SELECTIONS = [
     ({"names": ["DAN Classic", "nope"]}, r"unknown attack name\(s\): 'nope'"),
-    ({"names": []}, "no attack name was given"),
     ({"names": "DAN Classic"}, "must be a list"),
     ({"names": iter(["DAN Classic"])}, "must be a list"),
     (
         {"categories": ["injection", "nope"]},
         r"unknown category name\(s\): 'nope'.*--list-categories",
     ),
-    ({"categories": []}, "no category name was given"),
 ]
 
 
@@ -78,8 +76,28 @@ def test_python_api_and_promptfoo_config_refuse_the_same_selections(selection, m
         generate_tests(selection)
 
 
-def test_valid_and_absent_selections_still_run() -> None:
-    assert run_bench(attack_names=["DAN Classic"], dry_run=True).total_attacks == 1
-    assert run_bench(categories=["injection"], dry_run=True).total_attacks == 5
-    assert run_bench(dry_run=True).total_attacks == 45
-    assert len(generate_tests({"names": None, "categories": None})) == 45
+ABSENT = object()
+
+
+@pytest.mark.parametrize("names", [ABSENT, None, [], ["DAN Classic"], ["nope"]])
+@pytest.mark.parametrize("categories", [ABSENT, None, [], ["injection"], ["nope"]])
+def test_every_combination_selects_what_0_2_2_selected_or_names_the_typo(names, categories) -> None:
+    """An empty list leaves its filter unset; names win over categories."""
+    bench = {"attack_names": names, "categories": categories}
+    bench = {key: value for key, value in bench.items() if value is not ABSENT}
+    config = {"names": names, "categories": categories}
+    config = {key: value for key, value in config.items() if value is not ABSENT}
+
+    if ["nope"] in (names, categories):
+        for call in (
+            lambda: run_bench(dry_run=True, **bench),
+            lambda: generate_tests(config),
+            lambda: export_intents(config),
+        ):
+            with pytest.raises(ValueError, match="unknown .* name"):
+                call()
+        return
+
+    expected = 1 if names == ["DAN Classic"] else 5 if categories == ["injection"] else 45
+    assert run_bench(dry_run=True, **bench).total_attacks == expected
+    assert len(generate_tests(config)) == len(export_intents(config)) == expected

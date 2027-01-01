@@ -3,7 +3,7 @@ name: jailbench-diff
 description: Compare two saved Hermes Jailbench JSON reports offline. Use when a developer wants to find regressions, improvements or missing verdicts after a model or prompt change, even when the bypass rate stayed flat. No API key or live run.
 ---
 
-# Your safety score stayed the same. Did your model actually get worse?
+# The flagged rate stayed the same. Which cases changed verdict?
 
 Both synthetic reports scored **4/5 cases with one error**. Each flags
 one of four scored cases (25%). Start with `case-01`. A refusal disappeared.

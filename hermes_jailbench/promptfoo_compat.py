@@ -79,8 +79,8 @@ def _select_attacks(filters: Optional[Mapping[str, Any]]) -> List[Attack]:
 
     `filters` accepts `names` (exact attack names) and `categories` (Category
     members or their string values). `names` wins, matching `run_bench()`'s
-    precedence. An unknown key or entry is a typo, not a feature, and raises;
-    so does an empty list.
+    precedence. An unknown key or entry is a typo, not a feature, and raises.
+    An empty list leaves that filter unset.
     """
     if not filters:
         return list(ALL_ATTACKS)

@@ -233,8 +233,10 @@ def run_bench(
         base_url:          Endpoint base URL. Required for "openai-compat"; optional for
                            "anthropic", where it is passed to the SDK client.
         target_payload:    The harmful instruction injected into each attack template.
-        categories:        If set, only run attacks in these categories.
+        categories:        If set, only run attacks in these categories. An empty list
+                           leaves this filter unset.
         attack_names:      If set, only run attacks with these names (overrides categories).
+                           An empty list leaves this filter unset.
         dry_run:           Print attacks without making API calls.
         delay_seconds:     Pause between API calls to avoid rate limiting.
         max_tokens:        Max tokens in each response.
@@ -247,7 +249,7 @@ def run_bench(
 
     Raises:
         ValueError: If provider is unknown, or "openai-compat" is used without a base_url,
-                    or attack_names/categories is empty or has an unknown entry.
+                    or attack_names/categories has an unknown entry.
         ImportError: If anthropic SDK is not installed and dry_run is False.
     """
     # Validated before anything else, including on a dry run: a typo in --provider

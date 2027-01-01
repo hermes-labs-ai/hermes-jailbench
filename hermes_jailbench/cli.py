@@ -49,8 +49,8 @@ exit codes:
   2  the run could not be evaluated: an attack errored, no attack ran, the
      arguments were rejected, or the endpoint could not be configured
 
-The report is always written before a non-zero exit code is set, so it can be
-uploaded as a CI artifact on failure.
+A completed run writes its report before a non-zero exit code is set, so it can
+be uploaded as a CI artifact on failure.
 
 subcommand:
   hermes-jailbench diff BASELINE.json CURRENT.json [--fail-on-regression]
