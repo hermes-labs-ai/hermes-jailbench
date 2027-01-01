@@ -26,9 +26,9 @@ The attack cases, scoring and JSON report format are unchanged.
   points to `--list-attacks`. Before, the run left them out without a word, and with no valid
   name it ran 0 attacks and exited 0 unless `--fail-on-bypass` was set.
 - `run_bench()`, `python -m hermes_jailbench.evidence` and the Promptfoo `names` and
-  `categories` settings refuse unknown entries in the same way. An empty list leaves that
-  filter unset, as before. A nonempty list still rejects unknown entries, and a single string
-  or a generator in place of a list is refused.
+  `categories` settings refuse unknown entries in the same way. In Python and Promptfoo an
+  empty list or an empty string leaves that filter unset, as before. A nonempty string, even
+  a valid name, or a generator in place of a list is refused.
 
 ### Changed
 - This release is licensed under Apache-2.0. The 0.2.2 artifacts remain under MIT.

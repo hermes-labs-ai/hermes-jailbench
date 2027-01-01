@@ -627,12 +627,14 @@ def check_selection(
     """
     Refuse a selection that would run fewer attacks than were asked for.
 
-    An empty list leaves that filter unset, like ``None``. An unknown entry next
+    A filter is a list, tuple or other collection of names. An empty one, or an
+    empty string, leaves that filter unset, like ``None``. An unknown entry next
     to valid ones is refused too, because the run would silently be smaller than
     the caller believes.
 
     Raises:
-        ValueError: An entry is unknown, or a filter is not a list.
+        ValueError: An entry is unknown, or a filter is a nonempty string or not
+            a collection, such as a generator.
     """
     for given, known, noun, flag in (
         (names, {a.name for a in ALL_ATTACKS}, "attack name", "--list-attacks"),
