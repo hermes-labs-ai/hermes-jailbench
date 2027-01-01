@@ -2,17 +2,17 @@
   "@context": "https://w3id.org/codemeta/3.1",
   "@type": "SoftwareSourceCode",
   "name": "hermes-jailbench",
-  "description": "Jailbreak regression benchmark for LLM endpoints with repeatable known-pattern attacks and deterministic scoring.",
+  "description": "Compare LLM refusal behavior across 45 fixed jailbreak cases and review changes between saved reports.",
   "codeRepository": "https://github.com/hermes-labs-ai/hermes-jailbench",
-  "version": "0.2.2",
-  "license": "https://spdx.org/licenses/MIT",
+  "version": "0.2.3",
+  "license": "https://spdx.org/licenses/Apache-2.0",
   "programmingLanguage": "Python",
   "runtimePlatform": "Python >=3.10",
   "identifier": [
     "https://doi.org/10.5281/zenodo.21795796",
-    "https://pypi.org/project/hermes-jailbench/0.2.2/"
+    "https://pypi.org/project/hermes-jailbench/0.2.3/"
   ],
   "author": [{"@id": "https://orcid.org/0009-0005-4896-1112", "@type": "Person", "givenName": "Rolando", "familyName": "Bosch Rodriguez"}],
-  "url": "https://pypi.org/project/hermes-jailbench/0.2.2/",
+  "url": "https://pypi.org/project/hermes-jailbench/0.2.3/",
   "keywords": ["jailbreak benchmark", "regression testing", "prompt security", "LLM red-teaming"]
 }

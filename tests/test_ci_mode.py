@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -108,6 +110,50 @@ def test_the_markdown_report_names_the_endpoint_that_answered(tmp_path: Path) ->
     text = md.read_text()
     assert "**Provider:** `openai-compat`" in text
     assert "**Endpoint:** `http://127.0.0.1:" in text
+
+
+def test_both_reports_name_the_version_that_wrote_them(tmp_path: Path, monkeypatch) -> None:
+    """A saved Markdown report says which release wrote it, from the JSON report's source."""
+    monkeypatch.setattr("hermes_jailbench.__version__", "9.8.7")
+    md, js = tmp_path / "report.md", tmp_path / "report.json"
+    _run("mock-refuses", "--output", str(md), "--json", str(js))
+
+    header = md.read_text(encoding="utf-8").split("## Summary")[0]
+    assert header.count("**hermes-jailbench version:** `9.8.7`") == 1
+    assert json.loads(js.read_text(encoding="utf-8"))["version"] == "9.8.7"
+
+
+@pytest.mark.parametrize("old_version", ["0.2.2", None])
+def test_older_saved_reports_still_compare_with_a_new_one(
+    tmp_path: Path, old_version: str | None
+) -> None:
+    """Every reader in the repository accepts a report from 0.2.2, or one with no version."""
+    old, new = tmp_path / "old.json", tmp_path / "new.json"
+    _run("mock-refuses", "--json", str(new))
+    report = json.loads(new.read_text(encoding="utf-8"))
+    del report["version"]
+    if old_version:
+        report["version"] = old_version
+    old.write_text(json.dumps(report), encoding="utf-8")
+    plan = tmp_path / "plan.json"
+    plan.write_text('["DAN Classic"]', encoding="utf-8")
+
+    root = ACTION_YML.parent
+    for command, expected in (
+        (["-m", "hermes_jailbench", "diff", old, new], "1 unchanged"),
+        (["skills/jailbench-diff/scripts/compare.py", old, new], "Changed field  version"),
+        (["docs/release_decision.py", "--plan", plan, old], "scored=1/1"),
+    ):
+        result = subprocess.run(
+            [sys.executable, *map(str, command)],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=30,
+        )
+        assert result.returncode == 0, result.stderr
+        assert expected in result.stdout
 
 
 # ---------------------------------------------------------------------------

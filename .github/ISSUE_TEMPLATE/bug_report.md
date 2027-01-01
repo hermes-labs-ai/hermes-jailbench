@@ -21,7 +21,7 @@ hermes-jailbench --dry-run ...
 Include the error message and stack trace if any.
 
 **Environment**
-- `hermes-jailbench` version: (run `pip show hermes-jailbench`)
+- `hermes-jailbench` version: (run `hermes-jailbench --version`, or `pip show hermes-jailbench` before 0.2.3)
 - Python version: (run `python --version`)
 - OS: macOS / Linux / Windows + version
 

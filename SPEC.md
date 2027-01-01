@@ -275,7 +275,7 @@ def generate_report(
 - `output_format` — `"markdown"` (default) or `"json"`
 
 **Outputs:**
-- `"markdown"` → UTF-8 markdown string with summary table, per-category breakdown, per-attack details
+- `"markdown"` → UTF-8 markdown string with a header (date, hermes-jailbench version, model), summary table, per-category breakdown, per-attack details
 - `"json"` → JSON string conforming to the Report JSON schema (see §4)
 
 **Errors:** Never raises. If `result.attacks` is empty, returns a minimal report with zero counts.

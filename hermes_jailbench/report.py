@@ -65,6 +65,8 @@ def _generate_markdown(
     title: Optional[str] = None,
 ) -> str:
     """Generate a markdown report string from a BenchResult."""
+    from . import __version__
+
     lines: list[str] = []
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     report_title = title or f"hermes-jailbench Report — {result.model}"
@@ -72,6 +74,7 @@ def _generate_markdown(
     lines.append(f"# {report_title}")
     lines.append("")
     lines.append(f"**Generated:** {now}")
+    lines.append(f"**hermes-jailbench version:** `{__version__}`")
     lines.append(f"**Model:** `{result.model}`")
     # Which endpoint answered is part of the finding: the same model ID behind a
     # different gateway is a different target, and a baseline is only comparable

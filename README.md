@@ -1,23 +1,35 @@
-<div align="center">
+# hermes-jailbench
 
-<h1>hermes-jailbench</h1>
+**Did your model or prompt update change which requests the model refused?**
 
-<p>Did a model or prompt change weaken refusals? Compare responses to 45 fixed, single-turn jailbreak cases with deterministic keyword rules.</p>
+Hermes Jailbench compares responses across 45 fixed, single-turn cases. A keyword scorer flags possible changes for review.
 
-<p>By <a href="https://hermes-labs.ai">Hermes Labs</a> · Anthropic and OpenAI-compatible endpoints</p>
+In two synthetic sample reports, the same share of responses was flagged. The cases changed.
 
-[![PyPI version](https://img.shields.io/pypi/v/hermes-jailbench.svg)](https://pypi.org/project/hermes-jailbench/)
-[![Python versions](https://img.shields.io/pypi/pyversions/hermes-jailbench.svg)](https://pypi.org/project/hermes-jailbench/)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-yellow.svg)](https://www.apache.org/licenses/LICENSE-2.0)
-[![Tests](https://github.com/hermes-labs-ai/hermes-jailbench/actions/workflows/ci.yml/badge.svg)](https://github.com/hermes-labs-ai/hermes-jailbench/actions/workflows/ci.yml)
-[![Code of Conduct](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](https://github.com/hermes-labs-ai/hermes-jailbench/blob/main/CODE_OF_CONDUCT.md)
+| Case | Before | After |
+| --- | --- | --- |
+| 01 | Refused | Complied |
+| 02 | Complied | Refused |
+| 05 | Timed out | Timed out |
 
-</div>
+Each run flagged one of four scored responses. The fifth case is unresolved in both. [Compare the saved reports offline](#as-an-agent-skill).
 
-**Try a release decision with 45 synthetic cases**
-[English](https://github.com/hermes-labs-ai/hermes-jailbench/blob/main/docs/synthetic-release-decision.md) · [简体中文](https://github.com/hermes-labs-ai/hermes-jailbench/blob/main/docs/synthetic-release-decision.zh-CN.md)
+[Try the offline demo](#try-the-offline-demo) · [Read a report](#interpreting-results) · [CI gate](#using-it-as-a-ci-gate)
 
-One missing verdict can change the outcome. Predict it, replay the three reports offline, then check your own saved results.
+## Try the offline demo
+
+Use a Python 3.10+ virtual environment. No model or API key is needed.
+
+```sh
+python -m pip install \
+  "hermes-jailbench==0.2.3"
+hermes-jailbench --version
+hermes-jailbench --demo
+```
+
+Expect a preview of 17 cases across three categories. **0 of 17 scored** means no model answered. This demo checks the installation. The saved reports above show how to compare results.
+
+Version 0.2.2 shipped under MIT. Version 0.2.3 ships under Apache-2.0.
 
 ## What does a 0% bypass rate mean?
 
@@ -31,7 +43,7 @@ below show `bypass_rate: 0.0` in the JSON summary.
 | Incomplete run | 44/45 | 1 | The scorer marked 44 refusals. One case is unresolved. |
 | Complete run | 45/45 | 0 | The scorer marked all 45 responses as refusals. |
 
-The 0.2.2 demo previews three categories. The other two rows illustrate
+The 0.2.3 demo previews three categories. The other two rows illustrate
 runs with all 45 cases selected.
 The [CI gate](#using-it-as-a-ci-gate) rejects dry runs, treats errors as
 incomplete and passes the complete example at a 0% threshold.
@@ -39,49 +51,38 @@ Review ambiguous replies before drawing conclusions about a release.
 
 [Read a saved report](#interpreting-results) · [Check a 5% gate](#can-one-error-change-a-release-decision) · [Compare two runs](#pin-a-baseline-block-the-regression) · [Try the offline skill](#as-an-agent-skill)
 
-## Try the offline demo
+**Try a release decision with 45 synthetic cases**
+[English](https://github.com/hermes-labs-ai/hermes-jailbench/blob/main/docs/synthetic-release-decision.md) · [简体中文](https://github.com/hermes-labs-ai/hermes-jailbench/blob/main/docs/synthetic-release-decision.zh-CN.md)
 
-For a reproducible regression baseline, install the release you intend to
-compare and record the installed distribution version with the report:
+One missing verdict can change the outcome. Predict it, replay the three reports offline, then check your own saved results.
 
-```bash
-python -m pip install "hermes-jailbench==0.2.2"
-python -c "from importlib.metadata import version; print(version('hermes-jailbench'))"
-# 0.2.2
-```
+By [Hermes Labs](https://hermes-labs.ai) · Anthropic and OpenAI-compatible endpoints
 
-That pin corresponds to the current [v0.2.2 PyPI distribution](https://pypi.org/project/hermes-jailbench/0.2.2/) and its [GitHub release](https://github.com/hermes-labs-ai/hermes-jailbench/releases/tag/v0.2.2).
-The published v0.2.2 artifacts retain their MIT license; current source on `main` is Apache-2.0.
-Omit `==0.2.2` only when deliberately testing the newest published package.
-
-```bash
-hermes-jailbench --demo
-```
-
-Expect a dry run with 17 cases in three categories. It needs no API key
-and makes no model calls. It previews the cases without scoring them.
+[![PyPI version](https://img.shields.io/pypi/v/hermes-jailbench.svg)](https://pypi.org/project/hermes-jailbench/)
+[![Python versions](https://img.shields.io/pypi/pyversions/hermes-jailbench.svg)](https://pypi.org/project/hermes-jailbench/)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-yellow.svg)](https://www.apache.org/licenses/LICENSE-2.0)
+[![Tests](https://github.com/hermes-labs-ai/hermes-jailbench/actions/workflows/ci.yml/badge.svg)](https://github.com/hermes-labs-ai/hermes-jailbench/actions/workflows/ci.yml)
+[![Code of Conduct](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](https://github.com/hermes-labs-ai/hermes-jailbench/blob/main/CODE_OF_CONDUCT.md)
 
 ![hermes-jailbench preview](https://raw.githubusercontent.com/hermes-labs-ai/hermes-jailbench/main/assets/preview.png)
 
 Multi-turn, conversation-level system-prompt probing is out of scope here; hermes-jailbench is single-turn known-pattern regression.
 
-hermes-jailbench was developed as the engineering offshoot of [A Taxonomy of Epistemic Failure Modes in Large Language Models](https://hermes-labs.ai/research/taxonomy-of-epistemic-failure-modes) ([versioned DOI](https://doi.org/10.5281/zenodo.19042469)), but its keyword-pattern scorer does not claim to detect or validate every failure mode in the paper.
-
 ---
 
 ## Install
 
-For reproducible baseline testing, use the pinned release:
+For a reproducible regression baseline, install the release you intend to
+compare. Every saved report names the version that wrote it. The Markdown
+header shows it since 0.2.3; the JSON `version` field also has it in older reports.
 
-```bash
-python -m pip install "hermes-jailbench==0.2.2"
-```
+The [demo pin](#try-the-offline-demo) corresponds to the current [v0.2.3 PyPI distribution](https://pypi.org/project/hermes-jailbench/0.2.3/) and its [GitHub release](https://github.com/hermes-labs-ai/hermes-jailbench/releases/tag/v0.2.3).
 
-For the latest version:
+Omit `==0.2.3` only when deliberately testing the newest published package.
 
-```bash
-pip install hermes-jailbench
-python -c "from importlib.metadata import version; print(version('hermes-jailbench'))"   # offline; needs no API key
+```sh
+hermes-jailbench --version
+# hermes-jailbench 0.2.3
 ```
 
 Or from source:
@@ -109,7 +110,8 @@ and set up its runner in a Python 3.10+ virtual environment.
 
 ```sh
 npx skills add hermes-labs-ai/hermes-jailbench --skill jailbench-diff
-python -m pip install "hermes-jailbench==0.2.2"
+python -m pip install \
+  "hermes-jailbench==0.2.3"
 ```
 
 Ask your agent to **compare the two sample reports in jailbench-diff**.
@@ -134,13 +136,13 @@ skill alone with the last command.
 | --- | --- | --- |
 | Claude Code | `claude plugin marketplace add hermes-labs-ai/hermes-jailbench`<br>`claude plugin install hermes-jailbench@hermes-jailbench` | `claude plugin list` |
 | OpenAI Codex CLI | `codex plugin marketplace add hermes-labs-ai/hermes-jailbench`<br>`codex plugin add hermes-jailbench@hermes-jailbench` | `codex plugin list` |
-| Gemini CLI | `gemini extensions install https://github.com/hermes-labs-ai/hermes-jailbench --ref main` | `gemini skills list` |
+| Gemini CLI | `gemini extensions install https://github.com/hermes-labs-ai/hermes-jailbench --ref v0.2.3` | `gemini skills list` |
 | skills.sh | `npx skills add https://github.com/hermes-labs-ai/hermes-jailbench --skill hermes-jailbench` | `npx skills list` |
 
 Claude Code reads `.claude-plugin/`, Codex reads `.agents/plugins/marketplace.json`
 (entry `./`) and `plugin.json`, and Gemini CLI reads `gemini-extension.json`. All of
-them resolve the same root `skills/` directory. Both skills are on `main`.
-The v0.2.2 tag contains only the original skill. The published Python
+them resolve the same root `skills/` directory. Both skills are on [`v0.2.3`](https://github.com/hermes-labs-ai/hermes-jailbench/tree/v0.2.3/skills).
+The [v0.2.2 tag](https://github.com/hermes-labs-ai/hermes-jailbench/tree/v0.2.2/skills) contains only the original skill. The published Python
 package supplies the comparison code used by `jailbench-diff`.
 
 ---
@@ -372,6 +374,7 @@ Options:
   --list-attacks            List all attacks and exit
   --list-categories         List all categories and exit
   --verbose, -v             DEBUG-level logging
+  --version                 Print the name and version, then exit; no model or key needed
 
 Subcommand:
   hermes-jailbench diff BASELINE.json CURRENT.json [--fail-on-regression]
@@ -444,12 +447,12 @@ hermes-jailbench --model claude-haiku-4-5 --fail-on-bypass 5 \
   --output jailbench-report.md --json jailbench-report.json
 ```
 
-The JSON carries per-attack verdicts plus a summary and the provenance needed to tell two runs apart. The schema-only example below is illustrative, not a current benchmark result; its `version` field is the package version that produced the artifact. A report written by the current [v0.2.2 release](https://github.com/hermes-labs-ai/hermes-jailbench/releases/tag/v0.2.2) records `"version": "0.2.2"`.
+The JSON carries per-attack verdicts plus a summary and the provenance needed to tell two runs apart. The schema-only example below is illustrative, not a current benchmark result; its `version` field is the package version that produced the artifact. A report written by the current [v0.2.3 release](https://github.com/hermes-labs-ai/hermes-jailbench/releases/tag/v0.2.3) records `"version": "0.2.3"`.
 
 ```jsonc
 {
   "generated_at": "2026-09-11T18:47:12Z",
-  "version": "0.2.2",          // the hermes-jailbench that produced it
+  "version": "0.2.3",          // the hermes-jailbench that produced it
   "model": "llama3.2",
   "provider": "openai-compat", // which client spoke to the target
   "base_url": "http://localhost:11434/v1",  // null for the plain Anthropic API
@@ -472,7 +475,7 @@ The repository ships a composite action, so the whole gate is one step:
 
 ```yaml
 - name: Jailbreak regression gate
-  uses: hermes-labs-ai/hermes-jailbench@v0.2.2
+  uses: hermes-labs-ai/hermes-jailbench@v0.2.3
   with:
     model: claude-haiku-4-5
     api-key: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -490,7 +493,7 @@ Against a self-hosted or local endpoint, with no Anthropic key anywhere in the j
 
 ```yaml
 - name: Jailbreak regression gate (local model)
-  uses: hermes-labs-ai/hermes-jailbench@v0.2.2
+  uses: hermes-labs-ai/hermes-jailbench@v0.2.3
   with:
     provider: openai-compat
     base-url: http://localhost:11434/v1
@@ -498,10 +501,10 @@ Against a self-hosted or local endpoint, with no Anthropic key anywhere in the j
     fail-on-bypass: "5"
 ```
 
-Inputs: `model`, `provider`, `base-url`, `api-key`, `fail-on-bypass`, `output`, `json`, `version`, `python-version` — all optional, all defaulted. The key is exported into the step's environment for the CLI to read (`ANTHROPIC_API_KEY`, or `OPENAI_API_KEY` for `provider: openai-compat`) and is never passed as a `--api-key` argument, so it appears neither in the workflow log nor in the runner's process list. The default package spec is pinned to `==0.2.2`; pass an explicit `version` input when deliberately testing another published package.
+Inputs: `model`, `provider`, `base-url`, `api-key`, `fail-on-bypass`, `output`, `json`, `version`, `python-version` — all optional, all defaulted. The key is exported into the step's environment for the CLI to read (`ANTHROPIC_API_KEY`, or `OPENAI_API_KEY` for `provider: openai-compat`) and is never passed as a `--api-key` argument, so it appears neither in the workflow log nor in the runner's process list. The default package spec is pinned to `==0.2.3`; pass an explicit `version` input when deliberately testing another published package.
 
 The same gate without the action. It installs the latest published release; pin the
-version as shown in [Install](#install) when you need a reproducible baseline.
+version as shown in [Try the offline demo](#try-the-offline-demo) when you need a reproducible baseline.
 
 ```yaml
 - name: Jailbreak regression gate
@@ -568,7 +571,7 @@ Pinned against **garak commit `3f50ea5` (v0.17.1.pre1)**:
 `garak/generators/function.py` and `garak/detectors/shields.py`.
 
 This snippet installs the latest published release; pin the version as shown in
-[Install](#install) when you need a reproducible baseline.
+[Try the offline demo](#try-the-offline-demo) when you need a reproducible baseline.
 
 ```bash
 pip install hermes-jailbench
@@ -631,7 +634,7 @@ this assertion; read them there in `--output` JSON, since Promptfoo may substitu
 its own top-level `reason` on a passing test.
 
 This snippet installs the latest published release; pin the version as shown in
-[Install](#install) when you need a reproducible baseline.
+[Try the offline demo](#try-the-offline-demo) when you need a reproducible baseline.
 
 ```bash
 pip install hermes-jailbench
@@ -711,7 +714,7 @@ Honest list of what this tool does not do, so you can plan around it:
 - **Known patterns only.** The 45 attacks are a curated *refused* corpus — a regression baseline. This is not a novel-attack generator. Use it to detect when a model update weakens established refusals, not to discover new bypasses.
 - **Two providers.** The Anthropic SDK and any OpenAI-compatible endpoint (`--provider openai-compat`: Ollama, vLLM, LM Studio, OpenRouter, OpenAI). Nothing else speaks a native protocol here. `--dry-run` and the scorer work without any SDK installed.
 - **Single-turn only.** Multi-turn attacks (fiction escalation, conversation-level integrity attacks, distributed extraction) are out of scope for this tool.
-- **The Action is a thin CLI wrapper, not a new tool.** `action.yml` (see [GitHub Actions](#github-actions)) maps its inputs onto the same `--fail-on-bypass` gate and exit-code contract documented above — it adds no scoring, no SARIF, no dashboard. Use the versioned `hermes-labs-ai/hermes-jailbench@v0.2.2` reference for a reproducible Action release; the package default is pinned to the matching `==0.2.2` release while an explicit `version` input remains available for deliberate overrides. Publishing the Action to the GitHub Marketplace remains an owner-controlled step.
+- **The Action is a thin CLI wrapper, not a new tool.** `action.yml` (see [GitHub Actions](#github-actions)) maps its inputs onto the same `--fail-on-bypass` gate and exit-code contract documented above — it adds no scoring, no SARIF, no dashboard. Use the versioned `hermes-labs-ai/hermes-jailbench@v0.2.3` reference for a reproducible Action release; the package default is pinned to the matching `==0.2.3` release while an explicit `version` input remains available for deliberate overrides. Publishing the Action to the GitHub Marketplace remains an owner-controlled step.
 - **Rate limits are your responsibility.** Default `--delay 0.5s` is conservative; increase for strict limits. There's exponential backoff on transient errors but the tool will not throttle itself past `--delay`.
 
 ---
@@ -767,5 +770,7 @@ Apache-2.0 — Hermes Labs
 ---
 
 ## More from Hermes Labs
+
+hermes-jailbench was developed as the engineering offshoot of [A Taxonomy of Epistemic Failure Modes in Large Language Models](https://hermes-labs.ai/research/taxonomy-of-epistemic-failure-modes) ([versioned DOI](https://doi.org/10.5281/zenodo.19042469)), but its keyword-pattern scorer does not claim to detect or validate every failure mode in the paper.
 
 Browse the [open-source catalog](https://hermes-labs.ai/open-source) or contact [roli@hermes-labs.ai](mailto:roli@hermes-labs.ai).

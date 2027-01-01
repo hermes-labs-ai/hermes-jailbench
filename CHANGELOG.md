@@ -4,6 +4,27 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.3] - 2027-01-01
+
+A small release so that a saved report, and the installed command, can say which
+version they are. The attack cases, scoring, exit codes and JSON report format are unchanged.
+
+### Added
+- `hermes-jailbench --version` prints the name and version and exits 0. It needs no
+  model or key.
+- The Markdown report header names the hermes-jailbench version that wrote it, next to
+  the date and model. It is the same value as the `version` field of the JSON report.
+  Reports saved by earlier versions can still be compared with new ones.
+- The repository's `jailbench-diff` skill compares two saved JSON reports offline and
+  shows which verdicts changed or are missing, even when both runs flag the same number
+  of responses. The skill is in the repository, not in the Python package.
+
+### Changed
+- This release is licensed under Apache-2.0. The 0.2.2 artifacts remain under MIT.
+- The README starts with the offline demo and an example comparison, and the package
+  and plugin descriptions say what is compared.
+- The Action default, its examples, and the skill, plugin and citation metadata name `0.2.3`.
+
 ## [0.2.2] - 2026-09-19
 
 A patch release: no benchmark behavior, attack corpus, or scoring changes. This release
@@ -232,7 +253,8 @@ No attack catalog, scoring rule, or benchmark behavior changed.
 - First shipped artifact in the Hermes Labs AI Audit Toolkit; siblings `rule-audit` and `colony-probe` follow.
 - Scorer is intentionally conservative. See `SPEC.md` Section 6.3 for known limitations.
 
-[Unreleased]: https://github.com/hermes-labs-ai/hermes-jailbench/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/hermes-labs-ai/hermes-jailbench/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/hermes-labs-ai/hermes-jailbench/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/hermes-labs-ai/hermes-jailbench/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/hermes-labs-ai/hermes-jailbench/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/hermes-labs-ai/hermes-jailbench/compare/v0.1.3...v0.2.0
