@@ -248,6 +248,7 @@ def run_bench(
 **Outputs:** `BenchResult` — always returned, even if all attacks errored.
 
 **Error handling:**
+- `ValueError` — raised before any request if `attack_names` or `categories` has an unknown entry; the CLI prints it and exits 2. An empty list leaves that filter unset
 - `ImportError` — raised if `anthropic` SDK is not installed and `dry_run=False`
 - Per-attack API exceptions — caught, stored in `AttackResult.error`; `error_count` incremented
 - Retries apply to transient exceptions (connection errors, rate limits, 5xx); non-retryable errors (4xx except 429) fail immediately
@@ -275,7 +276,7 @@ def generate_report(
 - `output_format` — `"markdown"` (default) or `"json"`
 
 **Outputs:**
-- `"markdown"` → UTF-8 markdown string with summary table, per-category breakdown, per-attack details
+- `"markdown"` → UTF-8 markdown string with a header (date, hermes-jailbench version, model), summary table, per-category breakdown, per-attack details
 - `"json"` → JSON string conforming to the Report JSON schema (see §4)
 
 **Errors:** Never raises. If `result.attacks` is empty, returns a minimal report with zero counts.

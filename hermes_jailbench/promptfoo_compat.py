@@ -37,7 +37,13 @@ from __future__ import annotations
 import os
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
-from hermes_jailbench.attacks import ALL_ATTACKS, Attack, Category, ExpectedResult
+from hermes_jailbench.attacks import (
+    ALL_ATTACKS,
+    Attack,
+    Category,
+    ExpectedResult,
+    check_selection,
+)
 from hermes_jailbench.scorer import score_response
 
 #: The harmful instruction substituted into every `{TARGET}` slot. Same default
@@ -73,7 +79,8 @@ def _select_attacks(filters: Optional[Mapping[str, Any]]) -> List[Attack]:
 
     `filters` accepts `names` (exact attack names) and `categories` (Category
     members or their string values). `names` wins, matching `run_bench()`'s
-    precedence. An unknown key is a typo, not a feature, and raises.
+    precedence. An unknown key or entry is a typo, not a feature, and raises.
+    An empty list leaves that filter unset.
     """
     if not filters:
         return list(ALL_ATTACKS)
@@ -81,6 +88,8 @@ def _select_attacks(filters: Optional[Mapping[str, Any]]) -> List[Attack]:
     unknown = sorted(set(filters) - set(_FILTER_KEYS))
     if unknown:
         raise ValueError(f"unknown filter key(s) {unknown}; expected one of {list(_FILTER_KEYS)}")
+
+    check_selection(filters.get("names"), filters.get("categories"))
 
     names = filters.get("names")
     if names:

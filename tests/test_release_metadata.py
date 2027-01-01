@@ -1,4 +1,4 @@
-"""Keep published-release citation metadata distinct from current source licensing."""
+"""Verify release citations and archive licensing against the package metadata."""
 
 from __future__ import annotations
 
@@ -16,13 +16,14 @@ def _required_match(pattern: str, text: str, source: str) -> str:
 
 
 def test_codemeta_matches_release_metadata() -> None:
-    """The immutable 0.2.2 distribution remains MIT after main adopted Apache."""
+    """The Apache release cites its own PyPI files and Git tag."""
     pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
     citation = (REPO_ROOT / "CITATION.cff").read_text(encoding="utf-8")
     codemeta = json.loads((REPO_ROOT / "codemeta.json").read_text(encoding="utf-8"))
 
     package_name = _required_match(r'^name\s*=\s*"([^"]+)"$', pyproject, "pyproject.toml")
-    release_version = "0.2.2"
+    release_version = _required_match(r'^version\s*=\s*"([^"]+)"$', pyproject, "pyproject.toml")
+    release_license = _required_match(r'^license\s*=\s*"([^"]+)"$', pyproject, "pyproject.toml")
     project_repository = _required_match(
         r'^Repository\s*=\s*"([^"]+)"$', pyproject, "pyproject.toml"
     )
@@ -43,8 +44,8 @@ def test_codemeta_matches_release_metadata() -> None:
     assert codemeta["codeRepository"] == project_repository
     assert citation_repository == f"{project_repository}/tree/v{release_version}"
     assert codemeta["url"] == citation_url == release_url
-    assert codemeta["license"] == "https://spdx.org/licenses/MIT"
-    assert citation_license == "MIT"
+    assert codemeta["license"] == f"https://spdx.org/licenses/{release_license}"
+    assert citation_license == release_license == "Apache-2.0"
     assert f"published hermes-jailbench {release_version} release" in citation
     assert set(codemeta["identifier"]) == {software_doi, release_url}
     assert not re.search(r"^doi:", citation, flags=re.MULTILINE)

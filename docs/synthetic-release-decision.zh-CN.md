@@ -26,7 +26,7 @@
 
 ```sh
 git rev-parse HEAD
-python -m pip install 'hermes-jailbench==0.2.2'
+python -m pip install 'hermes-jailbench==0.2.3'
 python docs/release_decision.py
 ```
 
@@ -62,7 +62,7 @@ hermes-jailbench diff docs/fixtures/pass.json docs/fixtures/fail.json --fail-on-
 ## 检查自己的报告
 
 1. 根据评测前选定的用例，准备 UTF-8 编码的 [`planned.json`](fixtures/planned.json)。内容是一个 JSON 字符串数组，例如 `["case-01", "case-02"]`。用你实际选定的全部名称替换示例，名称应唯一，拼写和大小写与报告的 `attacks[].name` 一致。不要从待检查的报告反推清单，否则会漏掉整行缺失的用例。
-2. 先用示例文件试运行第一条命令。再将第二条命令中的文件名换成自己的清单和 Hermes Jailbench 0.2.2 用 `--json` 保存的报告。原始文件留在本地，无需上传。
+2. 先用示例文件试运行第一条命令。再将第二条命令中的文件名换成自己的清单和 Hermes Jailbench 0.2.3 用 `--json` 保存的报告。原始文件留在本地，无需上传。
 
 ```sh
 python docs/release_decision.py --plan docs/fixtures/planned.json docs/fixtures/pass.json

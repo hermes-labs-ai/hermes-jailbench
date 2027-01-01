@@ -60,7 +60,7 @@ locally without a model, API key or network connection.
 
 ```sh
 git rev-parse HEAD
-python -m pip install 'hermes-jailbench==0.2.2'
+python -m pip install 'hermes-jailbench==0.2.3'
 python docs/release_decision.py
 ```
 
@@ -115,7 +115,7 @@ Save them as a UTF-8 JSON array in `planned.json`, for example
 `["case-A", "case-B"]`. Use an independent plan. Deriving it from the
 finished report would hide lost rows.
 
-Keep the original Hermes Jailbench 0.2.2 `--json` report local. Try the
+Keep the original Hermes Jailbench 0.2.3 `--json` report local. Try the
 first command with the fixtures, then substitute your files.
 
 ```sh
